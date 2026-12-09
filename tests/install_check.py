@@ -33,7 +33,7 @@ def main():
         (old / 'room.css').write_bytes((old / 'room.css').read_bytes() + b'\n/* predecessor fixture */\n')
         prior['files']['room.css'] = digest((old / 'room.css').read_bytes())
         additions = (*sorted(name for name in current['files'] if name.startswith('sunroom-')),
-                     'cloud-supplement-ofl.txt')
+                     'cloud-supplement-ofl.txt', 'LICENSE')
         for name in additions:
             del prior['files'][name]
         (old / 'runtime.json').write_bytes(pack(prior))
