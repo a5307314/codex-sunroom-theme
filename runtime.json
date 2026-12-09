@@ -1,6 +1,7 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "files": {
+    "sunroom.ico": "bd8c420a37d2776c8c520c661f286d960e4835026957030f4db111666c2e3f8d",
     "start.py": "e1a4f143c7de0e9a042daf6731ec50dfef4d5cbfd0cb7c2551b46f52e44e0199",
     "launch.py": "f7dd606fb7abe383ed9555ddf498126a38365d92283276dc57b68f65d9f3b3f4",
     "engine.py": "67134182025d7c09cbaa99f77e4535cc1d18f95be95f16154a004e09a6aca46b",

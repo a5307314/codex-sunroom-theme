@@ -39,7 +39,9 @@ python -B manage.py check
 python -B manage.py install
 ```
 
-安装完成后，从桌面「晴空之室 · 本地候选」启动。**想回到官方界面时，从托盘完全退出，再用原来的 Codex 图标打开。**
+安装完成后，双击桌面上蓝紫色小云图标「晴空之室」。已有 0.1.0 的用户可以直接运行新版安装命令，安装器会替换原来的「晴空之室 · 本地候选」入口并保留偏好。
+
+**想回到官方界面时，从托盘完全退出，再用原来的 Codex 图标打开。**
 
 卸载时，从托盘退出晴空之室，在解压后的目录运行下方命令。个人偏好和自选窗景会保留。[使用手册与回退方法](docs/guide.md)
 
@@ -51,7 +53,7 @@ python -B manage.py uninstall
 
 ## English
 
-Sunroom is a cozy theme for the Microsoft Store version of Codex on Windows. It adds a window that changes with the time of day, a little dragon companion, custom icons and fonts, and an optional whisper feature. Download and extract the latest ZIP, quit Codex from the system tray, and run `python -B manage.py install` from the extracted folder. To remove Sunroom, quit it from the tray and run `python -B manage.py uninstall`. [Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)
+Sunroom is a cozy theme for the Microsoft Store version of Codex on Windows. It adds a window that changes with the time of day, a little dragon companion, custom icons and fonts, and an optional whisper feature. Download and extract the latest ZIP, quit Codex from the system tray, and run `python -B manage.py install` from the extracted folder. Launch it from the blue-purple cloud shortcut named 「晴空之室」. To remove Sunroom, quit it from the tray and run `python -B manage.py uninstall`. [Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)
 
 ## 许可证与致谢
 
