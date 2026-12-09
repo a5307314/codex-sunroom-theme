@@ -32,7 +32,8 @@ def main():
             shutil.copyfile(SOURCE / name, old / name)
         (old / 'room.css').write_bytes((old / 'room.css').read_bytes() + b'\n/* predecessor fixture */\n')
         prior['files']['room.css'] = digest((old / 'room.css').read_bytes())
-        additions = ('guide.txt', 'window.png', 'dragon-girl.webp', 'art-license.txt')
+        additions = (*sorted(name for name in current['files'] if name.startswith('sunroom-')),
+                     'cloud-supplement-ofl.txt')
         for name in additions:
             del prior['files'][name]
         (old / 'runtime.json').write_bytes(pack(prior))
@@ -61,7 +62,7 @@ def main():
         chosen_art.write_bytes((SOURCE/'placeholder.png').read_bytes())
         art_digest = digest(chosen_art.read_bytes())
         original = prefs.read_bytes()
-        blocked = folder / 'guide.txt'
+        blocked = folder / 'sunroom-cloud-round.ttf'
         blocked.write_bytes(b'unmanaged')
         rejected(install.install)
         assert blocked.read_bytes() == b'unmanaged'

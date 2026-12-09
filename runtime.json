@@ -1,9 +1,9 @@
 {
-  "version": "task08-local.2",
+  "version": "task08-local.3",
   "files": {
     "start.py": "e1a4f143c7de0e9a042daf6731ec50dfef4d5cbfd0cb7c2551b46f52e44e0199",
     "launch.py": "f7dd606fb7abe383ed9555ddf498126a38365d92283276dc57b68f65d9f3b3f4",
-    "engine.py": "76b3b030d692f350cc63c7aa03695bd2630b6440d6f78213c3afff8b744b6cd0",
+    "engine.py": "67134182025d7c09cbaa99f77e4535cc1d18f95be95f16154a004e09a6aca46b",
     "transport.py": "202d6a5691c183e90fc3d84071661b101039b6ab99e5e71d1e2401ba2fa8d2b4",
     "fontprefs.py": "7cb781453f6397cb380dc58d38a393cb99c2c9107e20bb410fa3efb56175bcdb",
     "chatrelay.py": "04a2d3e2f2a0d46bdb49b88d39d05438ea602eee4dd4c7a24415664cb1e633a0",
@@ -26,6 +26,13 @@
     "guide.txt": "b5c2441b9a9380c55d9583645f76386168136066fe528f5156d33d2ec38a79a5",
     "window.png": "85714281cb8f3970c5ea823841c0e32114a61f80ac3c5118f0c5c6db7f4c0fcd",
     "dragon-girl.webp": "f48873d9156b5d3bd72da29b44ca7459ff1b96929e5e4545f38cf403d8f46bc9",
-    "art-license.txt": "afd15dda77e4b58fa78fd6086309c416eb2a0145c2f7b5f46e75200588868ac3"
+    "art-license.txt": "afd15dda77e4b58fa78fd6086309c416eb2a0145c2f7b5f46e75200588868ac3",
+    "sunroom-fontpack.json": "506d88d0e3567dd2d951d02f8fb85331453e102b9f5f9292d1da2c0d5e4f5943",
+    "sunroom-fonts-notice.txt": "b139adf17bd7215db9753eccb4ea992d4003b933a166498a1e6f1816f173e115",
+    "cloud-supplement-ofl.txt": "e5dc7ae7404e08a71e8763c250fbd788a9b1285761defadd95d96c0d20bc2889",
+    "sunroom-cloud-round.ttf": "3f1554f9156c89ca6f8ca2c01df43b414bc1d98bb6b563c44b7a4431279693eb",
+    "sunroom-lily-note.ttf": "b65c8f07c7ab87e7d3240798c7d04f1a848dcafaef2caf4c2f7d44d8b95b7b6a",
+    "sunroom-horn-pudding.ttf": "d46292fe596dc7afb9a34b0fe1d84e74ba0dc72fd537cc1d5ba0a8c0cc24c05a",
+    "sunroom-cloud-supplement.woff2": "bdfb82c59e5b56b4baf28ededa938cea25459c7a50ae31ed23352550415b7f6d"
   }
 }
