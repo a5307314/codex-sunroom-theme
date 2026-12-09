@@ -1,8 +1,10 @@
-<p align="center"><img src="docs/gallery/cover.webp" alt="晴空之室的插画封面：两朵小云和一瓶铃兰坐在浅紫色圆窗边" width="960"></p>
+<p align="center"><a href="https://www.bilibili.com/video/BV1TiCBzLEN2/"><img src="docs/gallery/cover.webp" alt="在 B 站观看晴空之室宣传片" width="960"></a></p>
 
 <h1 align="center">晴空之室 · Sunroom</h1>
 
 <p align="center">给 Windows 版 Codex 添一扇窗。</p>
+
+<p align="center"><strong><a href="https://www.bilibili.com/video/BV1TiCBzLEN2/">▶ 在 B 站观看宣传片</a></strong></p>
 
 <p align="center"><a href="#窗边预览">看预览</a>　·　<a href="https://github.com/sunmy0619/codex-sunroom-theme/releases">下载</a>　·　<a href="#安装与恢复">安装与恢复</a>　·　<a href="#english">English</a></p>
 
