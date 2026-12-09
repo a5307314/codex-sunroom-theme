@@ -7,11 +7,15 @@
 | 资源圆体补字 | 原版本的 Cloud Companion CN 补字源自 Cyano Hao 和 Adobe 相关的 Resource Han Rounded v0.990。它是独立的 SIL OFL 1.1 字体，保留版权、许可证和改名说明后再考虑单独随包分发。本包仅调用本机字体，不含该字库。 |
 | 本项目图标 | `icons.svg`、`icons.js` 来自 TASK-02 及沿用的本项目几何图标。发布时由作者决定图标与源码的许可。 |
 | 中性素材 | `placeholder.png` 与 `mascot.png` 由本项目的 `tests/make_assets.py` 从基础色块生成，无引用原画及其坐标素材。 |
-| 原画、输入框立绘、原创字库样品 | 其对外授权未明确。候选中以中性素材与系统回退提供同类功能。 |
+| 小龙娘二创图、输入框立绘、原创字库样品 | 本机完整版本的素材。仓库候选版使用中性素材和系统字体。 |
 
 资源圆体上游与字体授权原文。[Resource Han Rounded v0.990](https://github.com/CyanoHao/Resource-Han-Rounded/releases/tag/v0.990) · [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/)
 
 晴空之室为独立第三方项目。项目尚未选定公开代码许可证，正式发布前由作者核对来源及权利并明确授权。
+
+## 小龙娘
+
+小龙娘的角色设计来自 **ZipZipPipe**。原作者允许二创。晴空之室以该形象为基础，使用 ChatGPT 的图像功能制作了本机版使用的二创图。感谢 ZipZipPipe 的创作。
 
 ## 首页配图
 
