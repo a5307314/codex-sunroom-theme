@@ -8,7 +8,7 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE))
 import fontprefs
-from manage import Installation, SHORTCUT, digest, pack, replace
+from manage import ICON, LEGACY_SHORTCUT, STATE, Installation, SHORTCUT, digest, pack, replace
 
 
 def rejected(fn):
@@ -26,6 +26,7 @@ def main():
         for path in (desktop, folder, old):
             path.mkdir()
         shortcut = desktop / SHORTCUT
+        legacy_shortcut = desktop / LEGACY_SHORTCUT
         current = json.loads((SOURCE / 'runtime.json').read_bytes())
         prior = {**current, 'version':'test-predecessor', 'files':dict(current['files'])}
         for name in current['files']:
@@ -33,7 +34,7 @@ def main():
         (old / 'room.css').write_bytes((old / 'room.css').read_bytes() + b'\n/* predecessor fixture */\n')
         prior['files']['room.css'] = digest((old / 'room.css').read_bytes())
         additions = (*sorted(name for name in current['files'] if name.startswith('sunroom-')),
-                     'cloud-supplement-ofl.txt', 'LICENSE')
+                     'cloud-supplement-ofl.txt', 'LICENSE', ICON)
         for name in additions:
             del prior['files'][name]
         (old / 'runtime.json').write_bytes(pack(prior))
@@ -53,6 +54,10 @@ def main():
         previous.install()
         old_css = (folder / 'room.css').read_bytes()
         old_shortcut = shortcut.read_bytes()
+        shortcut.rename(legacy_shortcut)
+        old_state = json.loads((folder / STATE).read_bytes())
+        del old_state['shortcut']
+        (folder / STATE).write_bytes(pack(old_state))
         assert prefs.read_bytes() == b'{damaged}' and len(old_shortcut)>64
         legacy = dict(version=1,ui='',body='',code='',size=18,leading=1.7)
         prefs.write_bytes(pack(legacy))
@@ -67,6 +72,10 @@ def main():
         rejected(install.install)
         assert blocked.read_bytes() == b'unmanaged'
         blocked.unlink()
+        shortcut.write_bytes(b'unrelated shortcut')
+        rejected(install.install)
+        assert shortcut.read_bytes() == b'unrelated shortcut' and legacy_shortcut.read_bytes() == old_shortcut
+        shortcut.unlink()
 
         def interrupted(limit):
             count = 0
@@ -78,28 +87,37 @@ def main():
                 replace(*args)
             return write
 
-        for boundary in range(1, 4):
+        write_count = len(additions) + 4
+        for boundary in range(1, write_count + 1):
             rejected(lambda: install.install(interrupted(boundary)))
             assert not blocked.exists() and (folder / 'room.css').read_bytes() == old_css
-            assert shortcut.read_bytes() == old_shortcut and prefs.read_bytes() == original
+            assert legacy_shortcut.read_bytes() == old_shortcut and not shortcut.exists()
+            assert prefs.read_bytes() == original
         install.install()
+        new_shortcut = shortcut.read_bytes()
+        assert not legacy_shortcut.exists()
+        # The link must preserve the Unicode install path, including the Chinese folder name.
+        assert str(folder / ICON).encode('utf-16-le') in new_shortcut
         install.install()
         assert all(digest((folder / n).read_bytes()) == h for n, h in current['files'].items())
-        assert prefs.read_bytes() == original
-        for boundary in range(1, 4):
+        assert prefs.read_bytes() == original and shortcut.read_bytes() == new_shortcut
+        for boundary in range(1, write_count + 1):
             rejected(lambda: install.rollback(interrupted(boundary)))
             assert all(digest((folder / n).read_bytes()) == h for n, h in current['files'].items())
+            assert shortcut.read_bytes() == new_shortcut and not legacy_shortcut.exists()
         install.rollback()
         assert not any((folder / name).exists() for name in additions)
         assert (folder / 'room.css').read_bytes() == old_css
+        assert legacy_shortcut.read_bytes() == old_shortcut and not shortcut.exists()
         install.remove()
-        assert not shortcut.exists() and prefs.read_bytes() == original
-        previous.install()
+        assert not legacy_shortcut.exists() and prefs.read_bytes() == original
+        install.install()
         install.remove(uninstall=True)
         assert not shortcut.exists() and prefs.read_bytes() == original
-        assert not any((folder / n).exists() for n in prior['files'])
+        assert not any((folder / n).exists() for n in current['files'])
         assert digest(chosen_art.read_bytes()) == art_digest
-        print('PASS first install, real shortcut, repeat, upgrade, 6 induced failures, rollback, removal, legacy preference and local art retention')
+        print(f'PASS first install, cloud icon, repeat, legacy name migration, {2 * write_count} induced failures, '
+              'rollback, removal, legacy preference and local art retention')
 
 
 if __name__ == '__main__':
