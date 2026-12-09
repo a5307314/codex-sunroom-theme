@@ -32,7 +32,9 @@ def main():
             shutil.copyfile(SOURCE / name, old / name)
         (old / 'room.css').write_bytes((old / 'room.css').read_bytes() + b'\n/* predecessor fixture */\n')
         prior['files']['room.css'] = digest((old / 'room.css').read_bytes())
-        del prior['files']['guide.txt']
+        additions = ('guide.txt', 'window.png', 'dragon-girl.webp', 'art-license.txt')
+        for name in additions:
+            del prior['files'][name]
         (old / 'runtime.json').write_bytes(pack(prior))
         install = Installation(folder, desktop)
         previous = Installation(folder, desktop, old)
@@ -87,7 +89,8 @@ def main():
             rejected(lambda: install.rollback(interrupted(boundary)))
             assert all(digest((folder / n).read_bytes()) == h for n, h in current['files'].items())
         install.rollback()
-        assert not blocked.exists() and (folder / 'room.css').read_bytes() == old_css
+        assert not any((folder / name).exists() for name in additions)
+        assert (folder / 'room.css').read_bytes() == old_css
         install.remove()
         assert not shortcut.exists() and prefs.read_bytes() == original
         previous.install()
