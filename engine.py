@@ -32,19 +32,19 @@ def local_faces():
  return faces
 
 def art_payload():
- for art in (here/'local-art.png',here/'placeholder.png'):
+ for name in ('local-art.png','window.png','placeholder.png'):
   try:
-   with art.open('rb') as handle:raw=handle.read(10*1024*1024+1)
+   with (here/name).open('rb') as handle:raw=handle.read(10*1024*1024+1)
    if raw[:16]!=b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR' or len(raw)>10*1024*1024:continue
    width,height=int.from_bytes(raw[16:20],'big'),int.from_bytes(raw[20:24],'big')
-   if 1<=width<=4096 and 1<=height<=4096:return base64.b64encode(raw).decode('ascii')
+   if 1<=width<=4096 and 1<=height<=4096:return base64.b64encode(raw).decode('ascii'),name=='window.png'
   except OSError:continue
- return ''
+ return '',False
 
 def payload(sample=False,*,study=False,private_output=False):
  css=(here/'room.css').read_text('utf-8-sig')
  js=(here/'room.js').read_text('utf-8-sig').strip()
- img=art_payload()
+ img,anchored=art_payload()
  try:scenes=(here/'scenes.js').read_text('utf-8-sig').strip() or 'null'
  except (OSError,UnicodeError):scenes='null'
  try:character=(here/'character.js').read_text('utf-8-sig').strip() or 'null'
@@ -57,8 +57,9 @@ def payload(sample=False,*,study=False,private_output=False):
  theme=(here/'fonts.css').read_text('utf-8-sig')
  wings=(here/'wings.js').read_text('utf-8-sig').strip()
  whisper=(here/'whisper.js').read_text('utf-8-sig').strip()
- mascot='data:image/png;base64,'+base64.b64encode((here/'mascot.png').read_bytes()).decode()
- options=dict(mascot=mascot,anchoredArt=False,study=study,privateOutput=private_output,originals=local_faces(),families=fontprefs.inventory(),defaults=fontprefs.DEFAULT,sample=sample,css=theme,
+ try:mascot='data:image/webp;base64,'+base64.b64encode((here/'dragon-girl.webp').read_bytes()).decode('ascii')
+ except FileNotFoundError:mascot='data:image/png;base64,'+base64.b64encode((here/'mascot.png').read_bytes()).decode('ascii')
+ options=dict(mascot=mascot,anchoredArt=anchored,study=study,privateOutput=private_output,originals=local_faces(),families=fontprefs.inventory(),defaults=fontprefs.DEFAULT,sample=sample,css=theme,
               icons=(here/'icons.svg').read_text('utf-8-sig'))
  return js+'('+json.dumps(css)+',"'+img+'",'+panel+','+icons+','+json.dumps(options).replace('<',r'\u003c')+','+whisper+','+companion+','+character+','+environment+','+scenes+','+wings+')'
 def accepted(url):

@@ -1,5 +1,6 @@
 """Offline structural and renderer check from a new directory with only listed files."""
 import argparse
+import base64
 import json
 from pathlib import Path
 import shutil
@@ -19,13 +20,20 @@ def rendering(root, edge):
     assert not engine.accepted('https://example.invalid/') and not engine.accepted('app://-/browser')
     assert engine.accepted('app://-/local/example') and not engine.accepted('app://other/local/example')
     assert fontprefs.read(root / 'fonts.v1.json') == (fontprefs.DEFAULT, False)
-    (root / 'local-art.png').write_bytes(b'not an image')
-    assert engine.art_payload()
-    (root / 'local-art.png').write_bytes((root / 'mascot.png').read_bytes())
-    assert engine.art_payload()
+    background = base64.b64encode((root / 'window.png').read_bytes()).decode('ascii')
+    assert engine.art_payload() == (background, True)
+    assert 'data:image/webp;base64,' in engine.payload(sample=True)
+    override = root / 'local-art.png'
+    override.write_bytes(b'not an image')
+    assert engine.art_payload() == (background, True)
+    override.write_bytes((root / 'mascot.png').read_bytes())
+    assert engine.art_payload() == (base64.b64encode(override.read_bytes()).decode('ascii'), False)
+    override.unlink()
+    assert engine.art_payload() == (background, True)
+    (root / 'window.png').unlink()
+    assert engine.art_payload()[0] and not engine.art_payload()[1]
     (root / 'placeholder.png').unlink()
-    (root / 'local-art.png').unlink()
-    assert not engine.art_payload()
+    assert engine.art_payload() == ('', False)
     page = root / 'synthetic.html'
     page.write_text('''<!doctype html><meta charset="utf-8"><title>合成聊天</title>
 <style>body{display:flex;height:100vh}aside{width:210px}main{width:72%;height:92vh}
