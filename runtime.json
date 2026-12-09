@@ -1,0 +1,28 @@
+{
+  "version": "task08-local.1",
+  "files": {
+    "start.py": "e1a4f143c7de0e9a042daf6731ec50dfef4d5cbfd0cb7c2551b46f52e44e0199",
+    "launch.py": "f7dd606fb7abe383ed9555ddf498126a38365d92283276dc57b68f65d9f3b3f4",
+    "engine.py": "4b219d5aa6ae29b50add3fe251f49020b738590a6cb77fca4cea0116db81bc9d",
+    "transport.py": "202d6a5691c183e90fc3d84071661b101039b6ab99e5e71d1e2401ba2fa8d2b4",
+    "fontprefs.py": "7cb781453f6397cb380dc58d38a393cb99c2c9107e20bb410fa3efb56175bcdb",
+    "chatrelay.py": "04a2d3e2f2a0d46bdb49b88d39d05438ea602eee4dd4c7a24415664cb1e633a0",
+    "chatmute.py": "0885324de41396e5c24f065b469aa26ba6c952ca3392b1f229dd9a5b8e20e651",
+    "whisper.py": "a0502fe65c8c2eb712d02bf457a51745ed0f35d9b8994c3dc67ebeee0d1436cc",
+    "room.js": "a0efd4e44b418128e3a89d57c951747ccb1ed8dc34e66135f674f7b30c7d121a",
+    "room.css": "9aa3fba874344dcf1d48d1e73ce396d2ea5432f5d0dc3784076ae423e3a61cf7",
+    "fonts.js": "d57904ac7f2164028e8a739c6455b9a5a727b741311a4a8feec49464599da554",
+    "fonts.css": "10d194464a23fa785e30f6ab3ffea51633a3f639ff77bf734dd790ba8168db9d",
+    "icons.js": "1da51a842ca70892672c1d90ef94f90502dee072a1f9c96c4166bf9317f9146d",
+    "icons.svg": "222f20d71716cd0e8923fca02d649544708c9a67d4dc2e1206239f4828a76fd5",
+    "wings.js": "c7b18ff7cfb9670139030f12ec403fead7446cb0eb205c628cd9e84e679c970f",
+    "character.js": "d4d7613906340b1318149606a7dbe51b079180be4be8620e0c98c40905ae7609",
+    "companion.js": "b0ddef5d9cfe40c94bf360b49c7093eb3ecebb779649b414b5835a1cbecaec62",
+    "environment.js": "4b02a443ca8e37e6ba088342806c807d58640b7127e83df71877e07fcd14bc06",
+    "scenes.js": "9feb55c6aeedae92b4242a3e5b1af74d1a9b21a7b9e929d3bf6c9cfbd67671c9",
+    "whisper.js": "03ab75eab40066012bbfaa9ca8aed762ce2ebb1912fe2632735103c45b62829e",
+    "placeholder.png": "ba3f50aaaae3b47fac3527c54261017af98ff6b68569892c0fd8d1cff85b970e",
+    "mascot.png": "a9fabd0ced80e2cb12a648a4281ad0832587bb679fe2690ccb4ce83fa3071cd0",
+    "guide.txt": "b5c2441b9a9380c55d9583645f76386168136066fe528f5156d33d2ec38a79a5"
+  }
+}
