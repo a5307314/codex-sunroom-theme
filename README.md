@@ -4,7 +4,7 @@
 
 <p align="center">给 Windows 版 Codex 添一扇窗。</p>
 
-<p align="center"><a href="#窗边预览">看预览</a>　·　<a href="#安装与恢复">安装与恢复</a>　·　<a href="docs/guide.md">使用手册</a></p>
+<p align="center"><a href="#窗边预览">看预览</a>　·　<a href="https://github.com/sunmy0619/codex-sunroom-theme/releases">下载</a>　·　<a href="#安装与恢复">安装与恢复</a>　·　<a href="#english">English</a></p>
 
 ## 窗边预览
 
@@ -21,19 +21,36 @@
 
 ## 窗边可以做什么
 
-- **换个窗景**　默认附晴空之室的窗景和小龙娘。让房间跟随本机时间，也可以固定晨曦、白昼、暮色或星夜。背景可以调浓淡，也可以只留底色。[美术署名和许可](art-license.txt)
+- **她会看过来**　在「房间」里打开「鼠标视线跟随」，窗边的小龙娘会跟着鼠标看。
+- **输入框边的小伙伴**　小龙娘可以跟着输入位置左右移动，也能在「房间」里单独关掉。
+- **龙角边的思考圆环**　Codex 正在生成回复时，龙角旁会亮起一个小圆环。
+- **四个时段的窗景**　晨曦、白昼、暮色和星夜可随本机时间切换，也能固定在喜欢的时段。背景浓淡可调，还可以只留底色。
 - **把字调舒服**　「字体」页内置云朵圆体、铃兰手札和龙角布丁，也可选本机字体。云朵圆体配合开放补字覆盖 GB 2312 全部 6763 个汉字。图标可以切回原生样式。[字体来源与许可](sunroom-fonts-notice.txt)
 - **偶尔留一句悄悄话**　这是默认关闭的实验功能。完成本地接入后，可以选择在哪些阶段允许悄悄话，并给单个聊天静音。[悄悄话与隐私](docs/guide.md#权限隐私和悄悄话)
 
 ## 安装与恢复
 
-需要 Windows、微软商店版 Codex 和 Python 3.11 或更新版本（含 `pythonw.exe`）。安装前请保存工作，再从系统托盘完全退出 Codex。在仓库目录运行以下命令。
+需要 Windows、微软商店版 Codex 和 Python 3.11 或更新版本（含 `pythonw.exe`）。从 [Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases) 下载 ZIP 并解压。保存工作，从系统托盘完全退出 Codex，在解压后的目录运行。
 
 ```powershell
 python -B manage.py check
 python -B manage.py install
 ```
 
-安装完成后，从桌面「晴空之室 · 本地候选」启动。**想回到官方界面时，从托盘完全退出，再用原来的 Codex 图标打开。** [升级、撤下快捷方式和回退](docs/guide.md#升级退出和恢复)
+安装完成后，从桌面「晴空之室 · 本地候选」启动。**想回到官方界面时，从托盘完全退出，再用原来的 Codex 图标打开。**
 
-已在 Windows 11 与微软商店 Codex 26.1201.5006.0 上校验。晴空之室是独立第三方项目，当前版本供本地试用。[素材来源与第三方致谢](third-party.md)
+卸载时，从托盘退出晴空之室，在解压后的目录运行下方命令。个人偏好和自选窗景会保留。[使用手册与回退方法](docs/guide.md)
+
+```powershell
+python -B manage.py uninstall
+```
+
+已在 Windows 11 与微软商店版 Codex 26.1201.5006.0 上验证。晴空之室是独立第三方项目。
+
+## English
+
+Sunroom is a cozy theme for the Microsoft Store version of Codex on Windows. It adds a window that changes with the time of day, a little dragon companion, custom icons and fonts, and an optional whisper feature. Download and extract the latest ZIP, quit Codex from the system tray, and run `python -B manage.py install` from the extracted folder. To remove Sunroom, quit it from the tray and run `python -B manage.py uninstall`. [Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)
+
+## 许可证与致谢
+
+项目代码与文档采用 [MIT](LICENSE)。窗景和小龙娘立绘采用 **CC BY-NC-SA 4.0**，角色设计来自 **ZipZipPipe**。Cloud Companion CN 补字字体采用 **SIL OFL 1.1**。[美术署名](art-license.txt) · [字体说明](sunroom-fonts-notice.txt) · [第三方致谢](third-party.md)

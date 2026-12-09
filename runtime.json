@@ -1,5 +1,5 @@
 {
-  "version": "task08-local.3",
+  "version": "0.1.0",
   "files": {
     "start.py": "e1a4f143c7de0e9a042daf6731ec50dfef4d5cbfd0cb7c2551b46f52e44e0199",
     "launch.py": "f7dd606fb7abe383ed9555ddf498126a38365d92283276dc57b68f65d9f3b3f4",
@@ -33,6 +33,7 @@
     "sunroom-cloud-round.ttf": "3f1554f9156c89ca6f8ca2c01df43b414bc1d98bb6b563c44b7a4431279693eb",
     "sunroom-lily-note.ttf": "b65c8f07c7ab87e7d3240798c7d04f1a848dcafaef2caf4c2f7d44d8b95b7b6a",
     "sunroom-horn-pudding.ttf": "d46292fe596dc7afb9a34b0fe1d84e74ba0dc72fd537cc1d5ba0a8c0cc24c05a",
-    "sunroom-cloud-supplement.woff2": "bdfb82c59e5b56b4baf28ededa938cea25459c7a50ae31ed23352550415b7f6d"
+    "sunroom-cloud-supplement.woff2": "bdfb82c59e5b56b4baf28ededa938cea25459c7a50ae31ed23352550415b7f6d",
+    "LICENSE": "de73e325f8a8210d12b248b60063069861ca8be32632d9cc2386949ca98aea9d"
   }
 }
