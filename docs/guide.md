@@ -5,7 +5,7 @@
 ## 安装与启动
 
 1. 需要 Windows、微软商店发布的 Codex 和 Python 3.11 或更新版本，且 Python 安装包含 `pythonw.exe`。下载并解压发行版 ZIP，在解压后的目录运行 `python -B manage.py check` 检查依赖。[GitHub Releases](https://github.com/sunmy0619/codex-sunroom-theme/releases)
-2. 保存当前工作，从 Codex 托盘菜单完全退出。运行 `python -B manage.py install` 后，从桌面「晴空之室 · 本地候选」启动。主题安装在 `%LOCALAPPDATA%\SunroomCandidate`，运行时使用当前 Windows 用户权限。
+2. 保存当前工作，从 Codex 托盘菜单完全退出。运行 `python -B manage.py install` 后，双击桌面上的蓝紫色小云图标「晴空之室」。主题安装在 `%LOCALAPPDATA%\SunroomCandidate`，运行时使用当前 Windows 用户权限。
 3. 默认使用晴空之室的窗景和小龙娘。可以在设置中选本机字体、原生图标、背景浓度，或使用「仅底色」。若想本机换窗景，将自己的 PNG 存为安装目录下的 `local-art.png`，退出并重开专属入口。支持 10 MiB 以内、长宽均不超过 4096 像素的 PNG。自选图按比例静态摆放。移走 `local-art.png` 即可恢复默认窗景。
 
 在「晴空之室设置 → 房间」中，可以开启「鼠标视线跟随」、关闭输入框小龙娘，或调整角色和环境动效。关闭 Windows「辅助功能 → 视觉效果 → 动画效果」时，主题会遵循系统的减少动态效果设置。兼容性已在 Windows 11 与微软商店版 Codex 26.1201.5006.0 上验证。
