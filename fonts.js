@@ -9,7 +9,7 @@
  shadow.innerHTML=`<style></style>
  <button id="entry" aria-haspopup="dialog">${icon}<span><span class="prefix">云窗 · </span>晴空之室<small>画面、图标与字体</small></span><span class="next">打开设置　›</span></button>
  <dialog aria-label="云窗 · 晴空之室"><div id="panel">
- <header><h2 id="title">晴空之室设置</h2><img class="cloud-girl" src="${mascot}" alt=""><button id="close" aria-label="关闭">×</button>
+ <header><h2 id="title">晴空之室设置</h2><img class="cloud-girl" src="${mascot}" alt=""><button id="close" type="button" aria-label="关闭"></button>
  <nav class="tabs" role="tablist" aria-label="设置分类"><button role="tab" id="tab-whispers" aria-controls="pane-whispers">悄悄话</button><button role="tab" id="tab-room" aria-controls="pane-room">房间</button><button role="tab" id="tab-fonts" aria-controls="pane-fonts">字体</button></nav></header>
  <div class="scroll">
  <section id="pane-whispers" role="tabpanel" aria-labelledby="tab-whispers">
@@ -42,6 +42,7 @@
  </div>
  </section><section id="pane-fonts" role="tabpanel" aria-labelledby="tab-fonts" hidden>
  <div class="groups"><button data-key="ui">界面<span></span></button><button data-key="body">正文<span></span></button><button data-key="code">代码<span></span></button></div>
+ <div id="font-status" role="status"></div>
  <div class="columns">
  <section class="picker"><label class="search"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg><input id="search" type="search" placeholder="搜索晴空或本机字体" aria-label="搜索晴空或本机字体" autocomplete="off" spellcheck="false"></label>
  <div id="list" role="listbox" aria-label="字体" tabindex="0"></div></section>
@@ -105,7 +106,7 @@
    const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
    const face=new doc.defaultView.FontFace(id,bytes.buffer,{display:'swap'});
    faces.set(id,face);doc.fonts.add(face);
-   face.load().catch(()=>{doc.fonts.delete(face);if(!stopped&&doc===panel.ownerDocument)$('#status').textContent='试样加载失败，已使用本机字体。'});
+   face.load().catch(()=>{doc.fonts.delete(face);if(!stopped&&doc===panel.ownerDocument)$('#font-status').textContent='试样加载失败，已使用本机字体。'});
   }catch{faces.set(id,null)}
  }
  const display=row=>row?.find(n=>/[\u3400-\u9fff]/.test(n))||row?.[0]||follow;
@@ -257,7 +258,13 @@
   $('#follow-pointer').disabled=!draft.interaction;
   $('#character-motion').checked=draft.characterMotion;
   $('#input-feedback').checked=draft.inputFeedback;
-  $('#status').textContent=error||(pending?'正在保存…':missing.length?'未找到 '+missing.join('、')+'，已跟随 Codex。':warning?'无法读取外观偏好，已使用默认设置。':!families.length?'本机字体列表不可用，仍可跟随 Codex。':[draft.ui,draft.body].some(id=>originals[id]?.[4])?'云朵圆体含资源圆体补字，覆盖 GB 2312 全部 6763 个汉字。字库外使用本机字体。':trial||Object.hasOwn(originals,draft.ui)?'晴空原创仍在扩字，缺字会用本机字体补齐。':'');
+  $('#status').textContent=error||(pending?'正在保存…':warning?'无法读取外观偏好，已使用默认设置。':'');
+  let fontStatus='';
+  if(missing.length)fontStatus='未找到 '+missing.join('、')+'，已跟随 Codex。';
+  else if(!families.length)fontStatus='本机字体列表不可用，仍可跟随 Codex。';
+  else if([draft.ui,draft.body].some(id=>originals[id]?.[4]))fontStatus='云朵圆体含资源圆体补字，覆盖 GB 2312 全部 6763 个汉字。字库外使用本机字体。';
+  else if(trial||Object.hasOwn(originals,draft.ui))fontStatus='晴空原创仍在扩字，缺字会用本机字体补齐。';
+  $('#font-status').textContent=fontStatus;
   $('.scroll').inert=!!pending;
   for(const id of ['save','reset'])$('#'+id).disabled=!!pending;
  }
