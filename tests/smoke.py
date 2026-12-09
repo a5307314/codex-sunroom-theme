@@ -16,7 +16,17 @@ def rendering(root, edge):
     import engine
     import fontprefs
     assert engine.here == root
-    assert not engine.local_faces()
+    faces = engine.local_faces()
+    assert {key:face[:2] for key, face in faces.items()} == {
+        'SunroomCloudRound': ['云朵圆体', 308],
+        'SunroomLilyNote': ['铃兰手札', 70],
+        'SunroomHornPudding': ['龙角布丁', 70],
+    }
+    assert faces['SunroomCloudRound'][4] == 6763
+    supplement = root / 'sunroom-cloud-supplement.woff2'
+    supplement.write_bytes(b'synthetic invalid supplement')
+    assert engine.local_faces()['SunroomCloudRound'] == faces['SunroomCloudRound'][:3]
+    supplement.write_bytes(base64.b64decode(faces['SunroomCloudRound'][3]))
     assert not engine.accepted('https://example.invalid/') and not engine.accepted('app://-/browser')
     assert engine.accepted('app://-/local/example') and not engine.accepted('app://other/local/example')
     assert fontprefs.read(root / 'fonts.v1.json') == (fontprefs.DEFAULT, False)
