@@ -4,7 +4,8 @@
 | --- | --- |
 | Windows、微软商店版 Codex、Edge | 分别由 Microsoft、OpenAI、Microsoft 提供。安装或验证时使用用户独立取得的产品，候选目录不分发这些产品。 |
 | Python | Python Software Foundation 提供。使用标准库及 Windows 自带接口。候选不包含 Python 发行文件。 |
-| 资源圆体补字 | 原版本的 Cloud Companion CN 补字源自 Cyano Hao 和 Adobe 相关的 Resource Han Rounded v0.990。它是独立的 SIL OFL 1.1 字体，保留版权、许可证和改名说明后再考虑单独随包分发。本包仅调用本机字体，不含该字库。 |
+| 晴空原创字体 | 云朵圆体、铃兰手札与龙角布丁是本项目原创字样，随主题提供。见[字体来源与许可](sunroom-fonts-notice.txt)。 |
+| 资源圆体补字 | Cloud Companion CN 源自 Resource Han Rounded CN Regular v0.990，按 SIL OFL 1.1 分发。上游版权、改名和修改说明随[补字许可](cloud-supplement-ofl.txt)一起提供。 |
 | 本项目图标 | `icons.svg`、`icons.js` 来自 TASK-02 及沿用的本项目几何图标。发布时由作者决定图标与源码的许可。 |
 | 中性素材 | `placeholder.png` 与 `mascot.png` 由本项目的 `tests/make_assets.py` 从基础色块生成，无引用原画及其坐标素材。 |
 | 默认窗景与小龙娘 | `window.png` 和 `dragon-girl.webp` 是基于 ZipZipPipe 角色设计制作的二创，按 CC BY-NC-SA 4.0 提供。请参阅[美术署名](art-license.txt)。 |

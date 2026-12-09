@@ -12,20 +12,26 @@ def mute_directory():return here
 def local_faces():
  import hashlib
  folder=here/'TASK-09' if (here/'TASK-09').is_dir() else here
- try:pack=json.loads((folder/'fontpack.json').read_text('utf8'))
+ pack_path=folder/'fontpack.json'
+ filenames={'CloudRound':'CloudRound.ttf','LilyNote':'LilyNote.ttf','HornPudding':'HornPudding.ttf','CloudSupplement':'CloudSupplement.woff2'}
+ if not pack_path.is_file():
+  folder=here
+  pack_path=here/'sunroom-fontpack.json'
+  filenames={'CloudRound':'sunroom-cloud-round.ttf','LilyNote':'sunroom-lily-note.ttf','HornPudding':'sunroom-horn-pudding.ttf','CloudSupplement':'sunroom-cloud-supplement.woff2'}
+ try:pack=json.loads(pack_path.read_text('utf8'))
  except (OSError,ValueError):return {}
  faces={}
  for name in ('CloudRound','LilyNote','HornPudding'):
   try:
    item=pack[name]
-   raw=(folder/(name+'.ttf')).read_bytes()
+   raw=(folder/filenames[name]).read_bytes()
    if hashlib.sha256(raw).hexdigest()!=item['sha256']:continue
    faces['Sunroom'+name]=[item['title'],item['count'],base64.b64encode(raw).decode('ascii')]
   except (KeyError,OSError,TypeError):continue
  if 'SunroomCloudRound' in faces:
   try:
    extra=pack['CloudSupplement']
-   raw=(folder/'CloudSupplement.woff2').read_bytes()
+   raw=(folder/filenames['CloudSupplement']).read_bytes()
    if hashlib.sha256(raw).hexdigest()==extra['sha256']:
     faces['SunroomCloudRound'].extend([base64.b64encode(raw).decode('ascii'),extra['han']])
   except (KeyError,OSError,TypeError):pass

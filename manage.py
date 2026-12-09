@@ -87,7 +87,8 @@ def names(files):
     if len({name.casefold() for name in files}) != len(files):
         raise ValueError('运行清单包含同名项')
     for name, checksum in files.items():
-        if not re.fullmatch(r'[a-z][a-z0-9_-]*\.(?:py|js|css|svg|png|webp|txt)', name) or not re.fullmatch(r'[a-f0-9]{64}', checksum):
+        supported = re.fullmatch(r'[a-z][a-z0-9_-]*\.(?:py|js|css|svg|png|webp|txt|ttf|woff2)', name)
+        if not (supported or name == 'sunroom-fontpack.json') or not re.fullmatch(r'[a-f0-9]{64}', checksum):
             raise ValueError('无效运行清单项目')
     return files
 
