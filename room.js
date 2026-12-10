@@ -32,7 +32,7 @@
  const ring={x:804,y:94};
  const editorSelector='[contenteditable="true"],[contenteditable="plaintext-only"],textarea';
  const protectedArea='[role=dialog],dialog,[role=menu],[role=alert],.monaco-editor,.cm-editor,.xterm,[data-terminal],[data-diff-view],[data-diff],[class*="diff-view" i],[class*="code-editor" i],[data-mcp-app-scroll-host]:not(.thread-scroll-container),[data-app-shell-trailing-sidebar]';
- let main,compose,editor,busy=false,dark=false,moving=false;
+ let main,compose,editor,wallpaperToolbar,busy=false,dark=false,moving=false;
  let actor=null,characterMotion=options.defaults.characterMotion;
  try{actor=createCharacter?.(ctx,art,original)}catch{/* Keep the original illustration and signals if local sampling is unavailable. */}
  let wind=null,environmentMotion=options.defaults.environmentMotion,windStrength=options.defaults.windStrength;
@@ -126,27 +126,18 @@
  }
  const mini=document.createElement('img');
  mini.src=options.mascot;mini.alt='';mini.draggable=false;mini.setAttribute('aria-hidden','true');mini.dataset.sunMiniGirl='';
- let miniOn=true,miniX=null,miniFrame=0;
+ let miniOn=options.defaults.miniDragon,miniPercent=options.defaults.miniDragonPercent,miniFrame=0;
  function positionMini(){
   miniFrame=0;
   if(!miniOn||!valid||!compose?.isConnected||document.hidden||document.querySelector('dialog[open],[aria-modal=true]')||fonts.state().editing){mini.remove();return}
   const rect=compose.getBoundingClientRect(),width=rect.width<400?42:52;
   if(rect.width<100||rect.top<42||rect.top>innerHeight||rect.right<=0||rect.left>=innerWidth){mini.remove();return}
   if(!mini.isConnected)document.body.append(mini);
-  const left=Math.max(rect.left+3,Math.min(rect.right-width-3,(miniX??rect.right-52)-width/2));
+  const left=rect.left+3+(rect.width-width-6)*miniPercent/100;
   mini.style.width=width+'px';mini.style.left=Math.round(left)+'px';mini.style.top=Math.round(rect.top+5)+'px'
  }
  function queueMini(){if(!document.hidden&&(miniOn||mini.isConnected)&&!miniFrame)miniFrame=requestAnimationFrame(positionMini)}
- function pointerMini(e){if(compose?.contains(e.target)){miniX=e.clientX;queueMini()}}
- function caretMini(){
-  const sel=document.getSelection();if(!editor||!sel?.rangeCount||!editor.contains(sel.focusNode))return;
-  const r=document.createRange();r.setStart(sel.focusNode,sel.focusOffset);r.collapse(true);
-  const box=r.getClientRects()[0];miniX=box?.left??editor.getBoundingClientRect().left;queueMini()
- }
  const miniEvents=new AbortController(),miniListen={capture:true,passive:true,signal:miniEvents.signal};
- document.addEventListener('pointermove',pointerMini,miniListen);
- document.addEventListener('selectionchange',caretMini,miniListen);
- document.addEventListener('input',caretMini,miniListen);
  document.addEventListener('scroll',queueMini,miniListen);
  window.addEventListener('resize',queueMini,miniListen);
  function useEditor(next){
@@ -154,7 +145,7 @@
   editor?.removeEventListener('input',input);
   editor?.removeEventListener('compositionstart',startComposition);
   editor?.removeEventListener('compositionend',endComposition);
-  clearGlow();composing=false;editor=next;miniX=null;queueMini();
+  clearGlow();composing=false;editor=next;queueMini();
   editor?.addEventListener('input',input,{passive:true});
   editor?.addEventListener('compositionstart',startComposition,{passive:true});
   editor?.addEventListener('compositionend',endComposition,{passive:true});
@@ -178,12 +169,23 @@
   if(!blend){edges.style.display='none';edges.width=edges.height=0}
   for(const el of [pic,fx])el.style.maskImage=blend?'linear-gradient(90deg,transparent,#000 '+(10-8.1*blend)+'%,#000 '+(93+5.1*blend)+'%,transparent)':'';
  }
+ let layoutKey='';
  const size=new ResizeObserver(layout);
  function layout(){
   if(!main)return;
-  endFade();
+  if(wallpaperToolbar){
+   const backing=stage.parentElement,r=backing.getBoundingClientRect(),pane=main.getBoundingClientRect();
+   const toolbar=wallpaperToolbar.getBoundingClientRect(),zoom=r.width/backing.clientWidth;
+   if(!Number.isFinite(zoom)||zoom<=0)return;
+   const top=Math.max(r.top,Math.min(pane.top,toolbar.top));
+   const inset=[top-r.top,Math.max(0,r.right-pane.right),Math.max(0,r.bottom-pane.bottom),Math.max(0,pane.left-r.left)]
+    .map(offset=>offset/zoom+'px').join(' ');
+   if(stage.style.getPropertyValue('--sun-wallpaper-inset')!==inset)stage.style.setProperty('--sun-wallpaper-inset',inset);
+  }
   const w=stage.clientWidth,h=stage.clientHeight;
-  if(!w||!h)return;
+  const key=w+'/'+h;
+  if(!w||!h||layoutKey===key)return;
+  layoutKey=key;endFade();
   const scale=Math.min(w/870,h/1030),left=(w-1122*scale)*.56;
   // Leave the first message row clear while keeping the illustration and signal aligned.
   const top=Math.min(0,72-(ring.y+34)*scale);
@@ -260,9 +262,21 @@
   selected=selection;compose=box;valid=unique;
   useEditor(valid?activeEditor:null);
   watch(responsive()&&followPointer?host:null);
-  if(host!==main||!stage.isConnected){
+  // Use the shell's backing so the same canvas can sit beneath both the toolbar and the chat.
+  const workspace=host?.closest('[data-app-shell-workspace]');
+  const backing=workspace?.querySelector(':scope > [data-app-shell-surface-backing]');
+  const toolbar=backing&&original&&backgroundLevel!=='off'&&
+   !host.closest('[data-app-shell-workspace-layout=split]')&&
+   [...workspace.querySelectorAll('[data-app-shell-main-titlebar]')].find(el=>shown(el)&&inView(el));
+  const stageHost=toolbar?backing:host;
+  if(host!==main||stageHost!==stage.parentElement||wallpaperToolbar!==(toolbar||null)){
     bind(host);size.disconnect();stage.remove();main=host;suspendClock();
-    if(host){host.prepend(stage);size.observe(host);layout();dirty=true}
+   wallpaperToolbar=toolbar||null;layoutKey='';
+   stage.style.removeProperty('--sun-wallpaper-inset');
+   if(stageHost){
+    stageHost.prepend(stage);size.observe(host);
+    if(toolbar){size.observe(backing);size.observe(toolbar)}
+   }
   }
   icons.use(host,box);
   if(!host){busy=false;stopControl=null;finish();return}
@@ -275,6 +289,12 @@
   mark(host,'data-sun-room',scene);mark(root,'data-sun-scene',scene);
   if(linked)mark(host,'data-sun-palette');
   mark(host,'data-sun-background',backgroundLevel);
+  if(toolbar){
+   mark(stage,'data-sun-wallpaper');
+   mark(stage,'data-sun-background',backgroundLevel);
+   mark(toolbar,'data-sun-wallpaper-toolbar');
+   for(let pane=host;pane&&pane!==workspace;pane=pane.parentElement)mark(pane,'data-sun-wallpaper-path');
+  }
   if(host.hasAttribute('data-sun-pos')||getComputedStyle(host).position==='static')mark(host,'data-sun-pos');
   mark(box,'data-sun-composer');
   if(box&&inputFeedback&&(box.hasAttribute('data-sun-composer-pos')||getComputedStyle(box).position==='static'))mark(box,'data-sun-composer-pos');
@@ -311,6 +331,7 @@
   if(options.sample&&!greeted)greet();
   if(changed)dirty=true;
   finish();
+  layout();
   wakeDraw();
  }
  function wakeDraw(){
@@ -380,8 +401,9 @@
         (n.matches('button,'+editorSelector)||n.querySelector('button,'+editorSelector))))){sync();return}
   }
  });
- const fonts=createFonts({...options,onWhisper:whispers.set,onIconStyle:icons.setMode,previewScene,onRoomStyle(level,feedback,enabled,environment,strength,interactive,follow,choice,palette,showMini){
+ const fonts=createFonts({...options,onWhisper:whispers.set,onIconStyle:icons.setMode,previewScene,onRoomStyle(level,feedback,enabled,environment,strength,interactive,follow,choice,palette,showMini,miniPosition,manualPercent){
   miniOn=showMini;
+  miniPercent=miniPosition==='manual'?manualPercent:{left:0,center:50,right:100}[miniPosition];
   sceneChoice=choice||'auto';linked=palette;
   ready=true;
   if(interaction!==interactive||characterMotion!==enabled)clearState();

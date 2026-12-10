@@ -1,6 +1,8 @@
 /* Styles are scoped to the selected chat, no window-level opacity. */
 [data-sun-room] {
  isolation:isolate!important;
+}
+:is([data-sun-room],[data-sun-wallpaper]) {
  background:linear-gradient(132deg,#f1f7ff 0%,#fcfaff 50%,#f1effc 100%)!important;
  --sun-ink:#272740;--sun-dim:#484e6b;--sun-accent:#2a2857;--sun-link:#285e94;
  --sun-art:.35;--sun-art-soft:.22;--sun-art-strong:.53;
@@ -15,9 +17,17 @@
 }
 [data-sun-room][data-sun-pos]{position:relative!important}
 [data-sun-room] [data-sun-clear]{background-color:transparent!important;background-image:none!important}
-[data-sun-room] [data-sun-decor]{
- position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
+[data-sun-decor]{
+ position:absolute!important;inset:var(--sun-wallpaper-inset,0)!important;z-index:-1!important;pointer-events:none!important;
  overflow:hidden;contain:strict;user-select:none;border-radius:inherit
+}
+[data-sun-wallpaper]{z-index:0!important}
+[data-sun-wallpaper-path],[data-sun-wallpaper-toolbar],
+[data-sun-wallpaper-toolbar] [data-app-shell-page-header]{
+ background:transparent!important
+}
+[data-sun-wallpaper-path] [class*="bg-[image:var(--app-shell-content-fade,"]{
+ background-image:none!important
 }
 [data-sun-decor] canvas{position:absolute;display:block;pointer-events:none;max-width:none!important;max-height:none!important}
 [data-sun-background=soft]{--sun-art:var(--sun-art-soft)}
@@ -105,11 +115,18 @@ html[data-sun-dark] [data-sun-palette][data-sun-room=night]{--sun-bubble:#273455
    light/dark preference still determines text contrast, even at midnight. */
 html[data-sun-active]{
  --sun-nav:#e2f3ff,#f8f8ff 47%,#e8e2ff;
- --sun-selected:#dceffe,#e9e7fb
+ --sun-selected:#dceffe,#e9e7fb;
+ --sun-header:#e9effd
 }
-html[data-sun-scene=dawn]{--sun-nav:#ffe1d6,#fff2ed 45%,#e5e5ff;--sun-selected:#ffdbc9,#f3e0f7}
-html[data-sun-scene=sunset]{--sun-nav:#ffdcbb,#ffe6e5 44%,#e5d6fa;--sun-selected:#ffcea8,#f7cfe1}
-html[data-sun-scene=night]{--sun-nav:#cddcfa,#e6eafb 47%,#d6cef3;--sun-selected:#bdd3fa,#d3c8f5}
+html[data-sun-scene=dawn]{--sun-nav:#ffe1d6,#fff2ed 45%,#e5e5ff;--sun-selected:#ffdbc9,#f3e0f7;--sun-header:#faeaf1}
+html[data-sun-scene=sunset]{--sun-nav:#ffdcbb,#ffe6e5 44%,#e5d6fa;--sun-selected:#ffcea8,#f7cfe1;--sun-header:#f9e4ee}
+html[data-sun-scene=night]{--sun-nav:#cddcfa,#e6eafb 47%,#d6cef3;--sun-selected:#bdd3fa,#d3c8f5;--sun-header:#e3e6f8}
+@media (forced-colors:none){
+ html[data-sun-active]{--codex-titlebar-tint:var(--sun-header)!important}
+ html[data-sun-active] [data-window-titlebar]{
+  background-color:var(--sun-header)!important
+ }
+}
 html[data-sun-active] :is(.app-shell-left-panel,[data-sidebar-navigation-root],[data-app-navigation-rail],[data-app-shell-left-panel-appearance]){
  background:linear-gradient(162deg,var(--sun-nav))!important;
  --app-shell-sidebar-docked-background:transparent
@@ -123,7 +140,7 @@ html[data-sun-active] .app-shell-left-panel :is(button,a,[role=button]):focus-vi
 html[data-sun-active] .app-shell-left-panel :is([role=menu],[role=tooltip],[role=listbox]){
  background-color:#fbfaff!important
 }
-html[data-sun-dark] [data-sun-room]{
+html[data-sun-dark] :is([data-sun-room],[data-sun-wallpaper]){
  background:linear-gradient(140deg,#171b2e,#24243c)!important;
  --sun-ink:#f1f2fc;--sun-dim:#d7ddf3;--sun-accent:#e2dcff;--sun-link:#b9ddff;
  --sun-art:.38;--sun-art-soft:.25;--sun-art-strong:.53;
@@ -138,10 +155,11 @@ html[data-sun-dark] [data-sun-room]{
 }
 html[data-sun-dark] [data-sun-background=soft]{--sun-art:var(--sun-art-soft)}
 html[data-sun-dark] [data-sun-background=strong]{--sun-art:var(--sun-art-strong)}
-html[data-sun-dark][data-sun-active]{--sun-nav:#213551,#23263c 48%,#302947;--sun-selected:#314b70,#3e3b62}
-html[data-sun-dark][data-sun-scene=dawn]{--sun-nav:#493341,#372b42 46%,#283153;--sun-selected:#624153,#514068}
-html[data-sun-dark][data-sun-scene=sunset]{--sun-nav:#503126,#422838 44%,#302248;--sun-selected:#724431,#593950}
-html[data-sun-dark][data-sun-scene=night]{--sun-nav:#122441,#1b1d37 47%,#292143;--sun-selected:#253e69,#3d3260}
+[data-sun-room][data-sun-wallpaper-path]{background:transparent!important}
+html[data-sun-dark][data-sun-active]{--sun-nav:#213551,#23263c 48%,#302947;--sun-selected:#314b70,#3e3b62;--sun-header:#2b3250}
+html[data-sun-dark][data-sun-scene=dawn]{--sun-nav:#493341,#372b42 46%,#283153;--sun-selected:#624153,#514068;--sun-header:#413247}
+html[data-sun-dark][data-sun-scene=sunset]{--sun-nav:#503126,#422838 44%,#302248;--sun-selected:#724431,#593950;--sun-header:#49303d}
+html[data-sun-dark][data-sun-scene=night]{--sun-nav:#122441,#1b1d37 47%,#292143;--sun-selected:#253e69,#3d3260;--sun-header:#242541}
 html[data-sun-dark][data-sun-active] .app-shell-left-panel :is(button,a,[role=button]):focus-visible{outline-color:#8ccaff}
 html[data-sun-dark][data-sun-active] .app-shell-left-panel :is([role=menu],[role=tooltip],[role=listbox]){background-color:#292d44!important}
 @media(forced-colors:active){[data-sun-decor],[data-sun-input-glow]{display:none!important}}
