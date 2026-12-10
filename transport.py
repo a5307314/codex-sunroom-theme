@@ -1,6 +1,9 @@
 import os,sys,time,tempfile,subprocess,threading,queue,json
 from pathlib import Path
 class Pipes:
+ DEFAULT_REPLY_SECONDS=10
+ reply_timeout=DEFAULT_REPLY_SECONDS
+ reply_deadline=None
  def __init__(self,exe,isolated=True):
   self.exe=exe
   env={k:v for k,v in os.environ.items() if not k.upper().startswith(('CODEX_','OPENAI_','ELECTRON_'))}
@@ -51,15 +54,24 @@ class Pipes:
   finally:
    os.close(self.r);self.r=None
    self.q.put(None)
- def call(self,method,params=None,session=None,timeout=10):
+ def call(self,method,params=None,session=None,timeout=None,*,stage=None):
+  timeout=self.reply_timeout if timeout is None else timeout
+  label=f'{stage}（{method}）' if stage else method
+  if self.reply_deadline is not None and time.monotonic()>=self.reply_deadline:
+   raise queue.Empty(f'等待 {label} 前，启动检测总时限已到')
   self.n+=1
   msg=dict(id=self.n,method=method,params=params or {})
   if session:msg['sessionId']=session
   raw=json.dumps(msg).encode()+b'\0'
   while raw:raw=raw[os.write(self.w,raw):]
-  until=time.monotonic()+timeout
+  started=time.monotonic()
+  until=started+timeout
+  if self.reply_deadline is not None:until=min(until,self.reply_deadline)
   while True:
-   result=self.q.get(timeout=max(0,until-time.monotonic()))
+   try:result=self.q.get(timeout=max(0,until-time.monotonic()))
+   except queue.Empty:
+    elapsed=time.monotonic()-started
+    raise queue.Empty(f'{label} 等待 {elapsed:.1f} 秒仍未收到回复') from None
    if result is None:raise EOFError('pipe ended')
    if result['id']==self.n:
     if 'error' in result:raise ValueError(result['error'].get('message','protocol error'))

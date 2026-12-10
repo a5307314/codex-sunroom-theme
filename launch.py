@@ -36,20 +36,44 @@ def suspend():
  if not h:return False
  try:return bool(K.SetEvent(h))
  finally:K.CloseHandle(h)
+STARTUP_REPLY_SECONDS=30
+PROBE_READY_SECONDS=60
+
+class StartupError(Exception):
+ pass
+
+def initial_targets(p):
+ try:
+  return p.call('Target.getTargets',timeout=STARTUP_REPLY_SECONDS)['targetInfos']
+ except (queue.Empty,EOFError,OSError) as err:
+  code=p.proc.poll()
+  if code is not None:
+   detail=f'Codex 启动进程已退出（退出码 {code}）'
+  elif isinstance(err,queue.Empty):
+   detail=f'等待 {STARTUP_REPLY_SECONDS} 秒仍未收到回复，启动进程仍在运行'
+  else:
+   detail='启动通信管道已断开或读写失败'
+  raise StartupError('获取窗口列表（Target.getTargets）失败：'+detail) from None
+
 def theme(exe,probe=False):
  p=Pipes(exe,isolated=probe)
  stopped=False
  renderer=None
  try:
-  start=time.monotonic();last='';loaded=False;reason='closed';results=[]
+  last='';loaded=False;reason='closed';results=[]
+  first_targets=initial_targets(p)
+  p.reply_timeout=STARTUP_REPLY_SECONDS
+  if probe:p.reply_deadline=time.monotonic()+PROBE_READY_SECONDS
   renderer=Rooms(p)
   if not probe:renderer.start_chats()
   while p.proc.poll() is None:
    try:
-    results=renderer.tick()
+    targets,first_targets=first_targets,None
+    results=renderer.tick(targets)
     active=any(isinstance(r,dict) and r.get('active') and r.get('painted') for r in results)
     ready=any(isinstance(r,dict) and r.get('css') for r in results)
     loaded |= ready or active
+    if loaded:p.reply_timeout=p.DEFAULT_REPLY_SECONDS
     if ready and not probe and not stopped:stopped=suspend()
     state='active' if active else 'theme-ready' if ready else 'away' if loaded else 'waiting'
     if active:
@@ -65,22 +89,29 @@ def theme(exe,probe=False):
    except (ValueError,RuntimeError,KeyError):
     renderer.seen.clear()
    except (BrokenPipeError,EOFError,OSError,queue.Empty) as err:
-    if probe:raise
+    if isinstance(err,queue.Empty) and (probe or not loaded):
+     raise StartupError(f'已收到窗口列表，主题初始化超时：{err}') from None
+    if probe:
+     break
     reason='closed pipe' if loaded else 'closed before ready'
     if isinstance(err,queue.Empty) and p.proc.poll() is None:
      time.sleep(.7)
      continue
     break
-   if time.monotonic()-start>24 and probe:raise TimeoutError()
+   if probe and time.monotonic()>=p.reply_deadline:
+    raise StartupError('已收到窗口列表，但在后续等待期间主题未就绪')
    editing=any(isinstance(r,dict) and r.get('editing') for r in results)
    time.sleep(.25 if editing or renderer.chat_relay and renderer.values['whisperMode']!='off' else .7 if probe or last=='waiting' else 1.2)
+  if not loaded:
+   code=p.proc.poll()
+   detail='通信管道已关闭' if code is None else f'启动进程退出码 {code}'
+   raise StartupError('已收到窗口列表，但主题就绪前连接结束：'+detail)
   if probe:raise RuntimeError('Unexpected exit')
-  if not loaded:reason='closed before ready'
  finally:
   if renderer:renderer.close_chats()
   try:
    if probe:p.endtest()
-   elif p.proc.poll() is None:p.proc.wait()
+   elif loaded and p.proc.poll() is None:p.proc.wait()
   finally:p.close()
   if not probe:
    if stopped and auto() and legacy().is_file():
@@ -102,6 +133,10 @@ def main():
  theme(spec['exe'])
 def run():
  try:main()
+ except StartupError as e:
+  log(str(e))
+  if '--check' in sys.argv:raise SystemExit(str(e)) from None
+  notice(str(e)+'。可用原图标打开 Codex。',48)
  except Exception as e:
   log('error '+type(e).__name__)
   if '--check' in sys.argv:raise

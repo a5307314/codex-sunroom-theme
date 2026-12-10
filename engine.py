@@ -145,8 +145,8 @@ class Rooms:
     self.latest.pop(chat,None);record=None
    self._output(port,'function(...args){return this.retain(...args)}',
                 [chat,v['epoch'],record['id'] if record else None,record['line'] if record else None])
- def evaluate(self,session,context,expr):
-  v=self.p.call('Runtime.evaluate',dict(expression=expr,contextId=context,awaitPromise=True,returnByValue=True),session)
+ def evaluate(self,session,context,expr,*,stage=None):
+  v=self.p.call('Runtime.evaluate',dict(expression=expr,contextId=context,awaitPromise=True,returnByValue=True),session,stage=stage)
   if 'exceptionDetails' in v:raise RuntimeError(v['exceptionDetails'].get('text','Renderer error'))
   return v['result'].get('value')
  def bind_working_output(self,target,thread,turn):
@@ -193,8 +193,9 @@ class Rooms:
   self.warning=False
   self.revision+=1
   return True
- def tick(self):
-  targets={i['targetId']:i for i in self.p.call('Target.getTargets')['targetInfos'] if i['type']=='page' and accepted(i['url'])}
+ def tick(self,target_infos=None):
+  if target_infos is None:target_infos=self.p.call('Target.getTargets')['targetInfos']
+  targets={i['targetId']:i for i in target_infos if i['type']=='page' and accepted(i['url'])}
   for key in list(self.seen):
    if key not in targets:self.seen.pop(key)
   for key in list(self.outputs):
@@ -212,9 +213,9 @@ class Rooms:
     continue
    ctx=self.p.call('Page.createIsolatedWorld',dict(frameId=frame['id'],worldName='Sunroom.Appearance.v2'),session)['executionContextId']
    if key in self.outputs and self.outputs[key][:2]!=(session,ctx):self.outputs.pop(key)
-   result=self.evaluate(session,ctx,"location.protocol==='app:'&&location.host==='-'&&document.head&&document.body ? globalThis.sunroom?.state()||'load' : 'pending'")
+   result=self.evaluate(session,ctx,"location.protocol==='app:'&&location.host==='-'&&document.head&&document.body ? globalThis.sunroom?.state()||'load' : 'pending'",stage='读取主题状态')
    if result=='load':
-    loaded=self.p.call('Runtime.evaluate',dict(contextId=ctx,expression=self.code,awaitPromise=True),session)
+    loaded=self.p.call('Runtime.evaluate',dict(contextId=ctx,expression=self.code,awaitPromise=True),session,stage='加载主题')
     if 'exceptionDetails' in loaded:raise RuntimeError('Room initialization failed')
     result=loaded['result'].get('value')
     if handle:=loaded['result'].get('objectId'):
@@ -228,10 +229,10 @@ class Rooms:
      reply=mute_reply or self.save_preferences(request,result.get('whisperBaseRevision'))
     if reply is not None or result.get('revision')!=self.revision:
      args=json.dumps([self.values,self.warning,self.revision,reply])
-     result=self.evaluate(session,ctx,'globalThis.sunroom?.fonts(...'+args+')')
+     result=self.evaluate(session,ctx,'globalThis.sunroom?.fonts(...'+args+')',stage='同步主题设置')
     # A single startup greeting across tabs and renderer replacements.
     if not self.greeted and result.get('canGreet'):
-     self.greeted=bool(self.evaluate(session,ctx,'globalThis.sunroom?.greet()'))
+     self.greeted=bool(self.evaluate(session,ctx,'globalThis.sunroom?.greet()',stage='启动问候'))
    statuses.append(result)
   if self.chat_relay:self.dispatch_chats()
   return statuses
