@@ -17,6 +17,10 @@
 }
 [data-sun-room][data-sun-pos]{position:relative!important}
 [data-sun-room] [data-sun-clear]{background-color:transparent!important;background-image:none!important}
+/* Let the wallpaper show through the native thread footer's decorative fade and fill. */
+[data-sun-room] [aria-hidden=true].absolute.pointer-events-none:is([class^="background-"],[class*=" background-"]):is(.bg-surface,.from-surface){
+ background:transparent!important
+}
 [data-sun-decor]{
  position:absolute!important;inset:var(--sun-wallpaper-inset,0)!important;z-index:-1!important;pointer-events:none!important;
  overflow:hidden;contain:strict;user-select:none;border-radius:inherit

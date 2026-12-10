@@ -50,7 +50,10 @@ def rendering(root, edge):
 article{padding:32px}footer{height:100px;width:82%;margin:90px auto}button{min-width:30px}</style>
 <aside class="app-shell-left-panel"><button aria-label="设置">设置</button></aside>
 <main><article data-message-author-role="assistant">合成回复。𠮷，繁體，🙂。<pre>print('test')</pre></article>
-<footer data-composer-surface-variant="default"><div contenteditable="true">合成草稿</div>
+<footer data-composer-surface-variant="default">
+<div id="footer-fade" aria-hidden="true" class="background-uNUrfY fade-AcMqqj absolute pointer-events-none from-surface" style="background-image:linear-gradient(transparent,white)"></div>
+<div id="footer-fill" aria-hidden="true" class="background-uNUrfY surface-nr8PSS absolute pointer-events-none bg-surface" style="background-color:white"></div>
+<div contenteditable="true">合成草稿</div>
 <div data-composer-trailing-controls><button aria-label="发送" data-testid="send-button"><svg width="16" height="16"><path d="M0 0 L16 16"/></svg></button></div></footer></main>
 <output id="result">pending</output><script>window.onerror=()=>{document.querySelector('#result').textContent='error'};
 // Headless DOM dumping advances virtual timers while display frames can be suspended.
@@ -64,6 +67,10 @@ window.cancelAnimationFrame=clearTimeout;
  const s=sunroom.state();
  if(!s.painted||!s.composerStyled||s.characterReady||s.environmentReady)throw Error('empty artwork fallback '+JSON.stringify(s));
  if(document.querySelectorAll('[data-sun-decor]').length!==1)throw Error('duplicate decor');
+ const footerFade=document.querySelector('#footer-fade'),footerFill=document.querySelector('#footer-fill');
+ if(getComputedStyle(footerFade).backgroundImage!=='none'||getComputedStyle(footerFill).backgroundColor!=='rgba(0, 0, 0, 0)')
+  throw Error('native footer covers the theme');
+ if(getComputedStyle(footerFill.parentElement).backgroundImage==='none')throw Error('composer lost its own surface');
  const frame=document.createElement('div');
  frame.dataset.appShellFrame='';
  frame.dataset.appShellApplicationMenuBar='true';
@@ -88,6 +95,8 @@ window.cancelAnimationFrame=clearTimeout;
  if(stage.hasAttribute('data-sun-page-decor')||!sunroom.state().editorReady)throw Error('chat theme did not resume');
  sessionStorage.clear();sunroom.stop();
  if(document.querySelector('[data-sun-decor],[data-sun-active],[data-sun-mini-girl]'))throw Error('theme residue');
+ if(getComputedStyle(footerFade).backgroundImage==='none'||getComputedStyle(footerFill).backgroundColor!=='rgb(255, 255, 255)')
+  throw Error('native footer was not restored');
  if(document.querySelector('button[aria-label="发送"]').textContent!=='')throw Error('native control changed');
  result.textContent='passed';
 })().catch(e=>{document.querySelector('#result').textContent=e.message});</script>'''.replace('PAYLOAD',engine.payload(sample=True)), 'utf8')
