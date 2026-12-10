@@ -50,7 +50,9 @@ def rendering(root, edge):
 article{padding:32px}footer{height:100px;width:82%;margin:90px auto}button{min-width:30px}
 .footer-A8ZvKV:has([data-thread-composer-backdrop] [data-composer-body])::before{content:"";background:linear-gradient(to bottom,transparent,white)}
 .footer-A8ZvKV:has([data-thread-composer-backdrop] [data-composer-body])::after{content:"";background-color:white}
-[data-app-shell-surface-backing]::after{content:"";box-shadow:inset 0 0 0 1px gray}</style>
+[data-app-shell-surface-backing]::after{content:"";box-shadow:inset 0 0 0 1px gray}
+.sticky.bg-surface{background:white}
+[class~="after:from-surface"]::after{content:"";background:linear-gradient(white,transparent)}</style>
 <aside class="app-shell-left-panel"><button aria-label="设置">设置</button></aside>
 <main><div class="thread-scroll-container" data-mcp-app-scroll-host><article data-message-author-role="assistant">合成回复。𠮷，繁體，🙂。<pre>print('test')</pre></article></div>
 <div class="footer-A8ZvKV absolute pointer-events-none"><div data-thread-scroll-footer="true"><div data-thread-composer-backdrop>
@@ -96,10 +98,21 @@ window.cancelAnimationFrame=clearTimeout;
  const settings=document.createElement('div');
  settings.dataset.settingsPanel='';
  settings.style.cssText=chat.style.cssText+';background:white';
+ settings.innerHTML='<div class="sticky bg-surface after:from-surface"><div role="group"><button aria-pressed="true">概览</button><button aria-pressed="false">分析</button></div></div><div class="rounded-2xl ring-border-subtle" style="background-color:var(--color-background-panel,white)"><progress value="79" max="100"></progress></div>';
  chat.replaceWith(settings);
  document.dispatchEvent(new Event('visibilitychange'));
  if(!stage.hasAttribute('data-sun-page-decor')||!settings.hasAttribute('data-sun-room')||sunroom.state().editorReady)
   throw Error('shell theme unavailable outside chat');
+ const tabs=settings.firstElementChild,card=settings.lastElementChild,progress=card.firstElementChild;
+ const lightCard=getComputedStyle(card).backgroundColor;
+ if(lightCard==='rgb(255, 255, 255)'||getComputedStyle(tabs).backgroundColor!==lightCard||
+    getComputedStyle(tabs,'::after').backgroundImage!=='none'||progress.value!==79)
+  throw Error('usage surfaces did not adopt the light palette');
+ document.documentElement.setAttribute('data-theme','dark');
+ document.dispatchEvent(new Event('visibilitychange'));
+ if(getComputedStyle(card).backgroundColor===lightCard||!tabs.querySelector('button[aria-pressed=true]'))
+  throw Error('usage surfaces did not adopt the dark palette');
+ document.documentElement.removeAttribute('data-theme');
  settings.replaceWith(chat);
  document.dispatchEvent(new Event('visibilitychange'));
  if(stage.hasAttribute('data-sun-page-decor')||!sunroom.state().editorReady)throw Error('chat theme did not resume');

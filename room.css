@@ -163,6 +163,22 @@ html[data-sun-active] .app-shell-left-panel :is(button,a,[role=button]):focus-vi
 html[data-sun-active] .app-shell-left-panel :is([role=menu],[role=tooltip],[role=listbox]){
  background-color:#fbfaff!important
 }
+/* Settings tab bars and metered cards use native solid surfaces. */
+html[data-sun-active] [data-settings-panel] :is(
+ .sticky.bg-surface[class~="after:from-surface"]:has([role=group] button[aria-pressed]),
+ .rounded-2xl.ring-border-subtle[style*="--color-background-panel"]:has(progress,[role=progressbar])
+){
+ background-color:color-mix(in srgb,var(--sun-header) 82%,transparent)!important
+}
+html[data-sun-active] [data-settings-panel] .sticky.bg-surface[class~="after:from-surface"]:has([role=group] button[aria-pressed]){
+ border-radius:12px;backdrop-filter:blur(12px)
+}
+html[data-sun-active] [data-settings-panel] .sticky.bg-surface[class~="after:from-surface"]:has([role=group] button[aria-pressed])::after{
+ background:none!important
+}
+html[data-sun-active] [data-settings-panel] .sticky.bg-surface[class~="after:from-surface"] [role=group] button[aria-pressed=true]{
+ background:linear-gradient(110deg,var(--sun-selected))!important
+}
 html[data-sun-dark] :is([data-sun-room],[data-sun-wallpaper]){
  background:linear-gradient(140deg,#171b2e,#24243c)!important;
  --sun-ink:#f1f2fc;--sun-dim:#d7ddf3;--sun-accent:#e2dcff;--sun-link:#b9ddff;
