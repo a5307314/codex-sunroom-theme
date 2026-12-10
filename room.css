@@ -37,6 +37,7 @@
 [data-sun-decor] .sun-atmosphere::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--sun-reading-wash),transparent 62%);pointer-events:none}
 [data-sun-decor] .sun-atmosphere canvas{mask-image:linear-gradient(90deg,transparent,#000 10%,#000 93%,transparent)}
 [data-sun-decor] .sun-layer{position:absolute;inset:0;opacity:var(--sun-art);filter:var(--sun-art-filter)}
+[data-sun-page-decor] .sun-layer{opacity:calc(var(--sun-art) * .62)}
 /* Sky and light are painted into the sampling canvas, independent of reading mode. */
 [data-sun-room=dawn][data-sun-palette]{--sun-edge:linear-gradient(115deg,#6fafe9,#df92af,#ebba7a);--sun-halo-edge:#b887b2;--sun-spark:#b4658e}
 [data-sun-room=sunset][data-sun-palette]{--sun-edge:linear-gradient(115deg,#d68b59,#d88991,#9374cc);--sun-halo-edge:#cb8269;--sun-spark:#dc8853}
@@ -123,6 +124,10 @@ html[data-sun-scene=sunset]{--sun-nav:#ffdcbb,#ffe6e5 44%,#e5d6fa;--sun-selected
 html[data-sun-scene=night]{--sun-nav:#cddcfa,#e6eafb 47%,#d6cef3;--sun-selected:#bdd3fa,#d3c8f5;--sun-header:#e3e6f8}
 @media (forced-colors:none){
  html[data-sun-active]{--codex-titlebar-tint:var(--sun-header)!important}
+ html[data-sun-active] [data-app-shell-frame][data-app-shell-application-menu-bar=true]{
+  --app-shell-sidebar-docked-background:var(--sun-header);
+  background-color:var(--sun-header)!important
+ }
  html[data-sun-active] [data-window-titlebar]{
   background-color:var(--sun-header)!important
  }

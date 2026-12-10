@@ -64,6 +64,28 @@ window.cancelAnimationFrame=clearTimeout;
  const s=sunroom.state();
  if(!s.painted||!s.composerStyled||s.characterReady||s.environmentReady)throw Error('empty artwork fallback '+JSON.stringify(s));
  if(document.querySelectorAll('[data-sun-decor]').length!==1)throw Error('duplicate decor');
+ const frame=document.createElement('div');
+ frame.dataset.appShellFrame='';
+ frame.dataset.appShellApplicationMenuBar='true';
+ frame.style.cssText='position:fixed;inset:36px 0 0';
+ frame.innerHTML='<div data-app-shell-workspace style="position:absolute;inset:0"><div data-app-shell-surface-backing style="position:absolute;inset:0;background:#fff"></div></div>';
+ const workspace=frame.firstElementChild,backing=workspace.firstElementChild;
+ const chat=document.querySelector('main');
+ chat.style.cssText='position:absolute;inset:8px 0 0;width:auto;height:auto';
+ workspace.append(chat);document.body.append(frame);
+ document.dispatchEvent(new Event('visibilitychange'));
+ const stage=backing.querySelector('[data-sun-decor]');
+ if(!stage||stage.getBoundingClientRect().top!==backing.getBoundingClientRect().top)throw Error('workspace top gap');
+ const settings=document.createElement('div');
+ settings.dataset.settingsPanel='';
+ settings.style.cssText=chat.style.cssText+';background:white';
+ chat.replaceWith(settings);
+ document.dispatchEvent(new Event('visibilitychange'));
+ if(!stage.hasAttribute('data-sun-page-decor')||!settings.hasAttribute('data-sun-room')||sunroom.state().editorReady)
+  throw Error('shell theme unavailable outside chat');
+ settings.replaceWith(chat);
+ document.dispatchEvent(new Event('visibilitychange'));
+ if(stage.hasAttribute('data-sun-page-decor')||!sunroom.state().editorReady)throw Error('chat theme did not resume');
  sessionStorage.clear();sunroom.stop();
  if(document.querySelector('[data-sun-decor],[data-sun-active],[data-sun-mini-girl]'))throw Error('theme residue');
  if(document.querySelector('button[aria-label="发送"]').textContent!=='')throw Error('native control changed');
@@ -80,7 +102,7 @@ window.cancelAnimationFrame=clearTimeout;
         import re
         match = re.search(rb'<output id="result">([^<]{0,180})', output.stdout)
         raise RuntimeError(f'Isolated renderer failed: {output.returncode}, {match.group(1) if match else None}')
-    print('PASS isolated Edge rendered the no-art fallback and restored the native controls.')
+    print('PASS isolated Edge rendered the no-art fallback, themed the shared workspace and restored the native controls.')
 
 
 def main(edge):

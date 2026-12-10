@@ -32,7 +32,7 @@
  const ring={x:804,y:94};
  const editorSelector='[contenteditable="true"],[contenteditable="plaintext-only"],textarea';
  const protectedArea='[role=dialog],dialog,[role=menu],[role=alert],.monaco-editor,.cm-editor,.xterm,[data-terminal],[data-diff-view],[data-diff],[class*="diff-view" i],[class*="code-editor" i],[data-mcp-app-scroll-host]:not(.thread-scroll-container),[data-app-shell-trailing-sidebar]';
- let main,compose,editor,wallpaperToolbar,busy=false,dark=false,moving=false;
+ let main,compose,editor,shellPage=false,busy=false,dark=false,moving=false;
  let actor=null,characterMotion=options.defaults.characterMotion;
  try{actor=createCharacter?.(ctx,art,original)}catch{/* Keep the original illustration and signals if local sampling is unavailable. */}
  let wind=null,environmentMotion=options.defaults.environmentMotion,windStrength=options.defaults.windStrength;
@@ -58,6 +58,8 @@
  let valid=false,focused=document.hasFocus(),greeted=false,engaged=false,watching=null;
  let selected=null,stopControl=null,stale=null,view=null,ready=options.sample;
  const surface='[class*="ComposerLayoutRoot"],[data-composer-surface-variant],.composer-surface-chrome';
+ const shellWorkspace='[data-app-shell-workspace]';
+ const shellContent='[data-app-shell-main-surface],[data-settings-panel],[data-codex-history-swipe-page],main,[role=main]';
  const current='.app-shell-left-panel [aria-current=page],[data-app-shell-left-panel-appearance] [aria-current=page]';
  const blocked=protectedArea+', [hidden],[inert],[aria-hidden=true],[data-app-shell-active-page=false],.app-shell-left-panel,[data-app-shell-left-panel-appearance],[data-turn-key],[data-message-author-role],[data-final-response]';
  // Codex also marks its own transcript as an MCP scroll host.
@@ -172,13 +174,12 @@
  let layoutKey='';
  const size=new ResizeObserver(layout);
  function layout(){
-  if(!main)return;
-  if(wallpaperToolbar){
-   const backing=stage.parentElement,r=backing.getBoundingClientRect(),pane=main.getBoundingClientRect();
-   const toolbar=wallpaperToolbar.getBoundingClientRect(),zoom=r.width/backing.clientWidth;
+  const backing=stage.parentElement;
+  if(!main||!backing)return;
+  if(backing!==main){
+   const r=backing.getBoundingClientRect(),pane=main.getBoundingClientRect(),zoom=r.width/backing.clientWidth;
    if(!Number.isFinite(zoom)||zoom<=0)return;
-   const top=Math.max(r.top,Math.min(pane.top,toolbar.top));
-   const inset=[top-r.top,Math.max(0,r.right-pane.right),Math.max(0,r.bottom-pane.bottom),Math.max(0,pane.left-r.left)]
+   const inset=[0,Math.max(0,r.right-pane.right),Math.max(0,r.bottom-pane.bottom),Math.max(0,pane.left-r.left)]
     .map(offset=>offset/zoom+'px').join(' ');
    if(stage.style.getPropertyValue('--sun-wallpaper-inset')!==inset)stage.style.setProperty('--sun-wallpaper-inset',inset);
   }
@@ -250,6 +251,12 @@
    const pane=thread.closest('main,[role=main]')||thread.closest('[data-app-shell-main-content-layout]');
    if(pane&&shown(pane)&&pane.clientHeight>=280)host=pane;
   }
+  let workspace=host?.closest(shellWorkspace);
+  const page=!host&&!contrast.matches;
+  if(page){
+   workspace=[...document.querySelectorAll('[data-app-shell-frame] '+shellWorkspace)].find(el=>shown(el)&&inView(el));
+   if(workspace)host=[...workspace.querySelectorAll(shellContent)].find(el=>shown(el)&&inView(el))||workspace;
+  }
   const editors=host&&box?[...box.querySelectorAll(editorSelector)].filter(shown):[];
   const activeEditor=editors.length===1?editors[0]:null;
   const selection=document.querySelector(current);
@@ -260,22 +267,22 @@
     !activeEditor.matches('[role=searchbox],[type=search]')&&!activeEditor.closest('[role=search],search');
   if(changedPage||host!==main||box!==compose||activeEditor!==editor||valid!==unique)clearState();
   selected=selection;compose=box;valid=unique;
+  shellPage=page;
   useEditor(valid?activeEditor:null);
   watch(responsive()&&followPointer?host:null);
-  // Use the shell's backing so the same canvas can sit beneath both the toolbar and the chat.
-  const workspace=host?.closest('[data-app-shell-workspace]');
+  // Paint from the top of the workspace backing, including any titlebar inset.
   const backing=workspace?.querySelector(':scope > [data-app-shell-surface-backing]');
-  const toolbar=backing&&original&&backgroundLevel!=='off'&&
-   !host.closest('[data-app-shell-workspace-layout=split]')&&
+  const shared=backing&&!host.closest('[data-app-shell-workspace-layout=split]');
+  const toolbar=shared&&
    [...workspace.querySelectorAll('[data-app-shell-main-titlebar]')].find(el=>shown(el)&&inView(el));
-  const stageHost=toolbar?backing:host;
-  if(host!==main||stageHost!==stage.parentElement||wallpaperToolbar!==(toolbar||null)){
-    bind(host);size.disconnect();stage.remove();main=host;suspendClock();
-   wallpaperToolbar=toolbar||null;layoutKey='';
+  const stageHost=shared?backing:host;
+  if(host!==main||stageHost!==stage.parentElement){
+   bind(host);size.disconnect();stage.remove();main=host;suspendClock();
+   layoutKey='';
    stage.style.removeProperty('--sun-wallpaper-inset');
    if(stageHost){
     stageHost.prepend(stage);size.observe(host);
-    if(toolbar){size.observe(backing);size.observe(toolbar)}
+    if(shared)size.observe(backing)
    }
   }
   icons.use(host,box);
@@ -289,7 +296,14 @@
   mark(host,'data-sun-room',scene);mark(root,'data-sun-scene',scene);
   if(linked)mark(host,'data-sun-palette');
   mark(host,'data-sun-background',backgroundLevel);
-  if(toolbar){
+  if(page){
+   mark(stage,'data-sun-page-decor');
+   // Clear page-sized surfaces and keep cards, controls and overlays on their native surfaces.
+   for(const pane of host.querySelectorAll('[class~="bg-surface"],[class~="electron:bg-surface"],[data-settings-panel]')){
+    if(pane.clientWidth>=host.clientWidth*.8&&pane.clientHeight>=host.clientHeight*.65&&shown(pane))mark(pane,'data-sun-clear');
+   }
+  }
+  if(shared){
    mark(stage,'data-sun-wallpaper');
    mark(stage,'data-sun-background',backgroundLevel);
    mark(toolbar,'data-sun-wallpaper-toolbar');
@@ -340,7 +354,7 @@
  function draw(t){
   frame=0;
   if(!main||document.hidden||!stage.isConnected){previous=null;return}
-  const still=motion.matches,visible=!still&&backgroundLevel!=='off';
+  const still=motion.matches,visible=!shellPage&&!still&&backgroundLevel!=='off';
   const animate=visible&&characterMotion&&!!actor;
   const breeze=visible&&environmentMotion&&windStrength>0&&!!wind;
   const signalMoves=anchoredArt&&!still&&interaction&&characterMotion;
