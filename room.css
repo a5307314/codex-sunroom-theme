@@ -21,17 +21,31 @@
 [data-sun-room] [aria-hidden=true].absolute.pointer-events-none:is([class^="background-"],[class*=" background-"]):is(.bg-surface,.from-surface){
  background:transparent!important
 }
+/* In the anchored layout Codex paints the footer on the outer wrapper's pseudo-elements. */
+[data-sun-room] .absolute.pointer-events-none:has(> [data-thread-scroll-footer] [data-thread-composer-backdrop] [data-composer-body])::before,
+[data-sun-room] .absolute.pointer-events-none:has(> [data-thread-scroll-footer] [data-thread-composer-backdrop] [data-composer-body])::after{
+ background:none!important
+}
 [data-sun-decor]{
  position:absolute!important;inset:var(--sun-wallpaper-inset,0)!important;z-index:-1!important;pointer-events:none!important;
  overflow:hidden;contain:strict;user-select:none;border-radius:inherit
 }
 [data-sun-wallpaper]{z-index:0!important}
+[data-app-shell-surface-backing]:has(> [data-sun-wallpaper]){
+ background:transparent!important
+}
+[data-app-shell-surface-backing]:has(> [data-sun-wallpaper])::after{
+ box-shadow:none!important
+}
 [data-sun-wallpaper-path],[data-sun-wallpaper-toolbar],
 [data-sun-wallpaper-toolbar] [data-app-shell-page-header]{
  background:transparent!important
 }
 [data-sun-wallpaper-path] [class*="bg-[image:var(--app-shell-content-fade,"]{
  background-image:none!important
+}
+[data-sun-room] .thread-scroll-container[data-mcp-app-scroll-host]:not([class*="headerFade-"]){
+ mask-image:linear-gradient(to bottom,transparent,#000 16px)
 }
 [data-sun-decor] canvas{position:absolute;display:block;pointer-events:none;max-width:none!important;max-height:none!important}
 [data-sun-background=soft]{--sun-art:var(--sun-art-soft)}

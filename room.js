@@ -179,7 +179,10 @@
   if(backing!==main){
    const r=backing.getBoundingClientRect(),pane=main.getBoundingClientRect(),zoom=r.width/backing.clientWidth;
    if(!Number.isFinite(zoom)||zoom<=0)return;
-   const inset=[0,Math.max(0,r.right-pane.right),Math.max(0,r.bottom-pane.bottom),Math.max(0,pane.left-r.left)]
+   const frame=backing.closest('[data-app-shell-frame][data-app-shell-application-menu-bar=true]');
+   const rail=frame?.querySelector('[data-app-navigation-rail]');
+   const top=rail?.checkVisibility({visibilityProperty:true})?Math.max(0,rail.getBoundingClientRect().top-r.top):0;
+   const inset=[top,Math.max(0,r.right-pane.right),Math.max(0,r.bottom-pane.bottom),Math.max(0,pane.left-r.left)]
     .map(offset=>offset/zoom+'px').join(' ');
    if(stage.style.getPropertyValue('--sun-wallpaper-inset')!==inset)stage.style.setProperty('--sun-wallpaper-inset',inset);
   }
@@ -270,7 +273,7 @@
   shellPage=page;
   useEditor(valid?activeEditor:null);
   watch(responsive()&&followPointer?host:null);
-  // Paint from the top of the workspace backing, including any titlebar inset.
+  // Share the backing with the titlebar and align its top with the navigation rail.
   const backing=workspace?.querySelector(':scope > [data-app-shell-surface-backing]');
   const shared=backing&&!host.closest('[data-app-shell-workspace-layout=split]');
   const toolbar=shared&&
