@@ -193,8 +193,9 @@ class Rooms:
   self.warning=False
   self.revision+=1
   return True
- def tick(self):
-  targets={i['targetId']:i for i in self.p.call('Target.getTargets')['targetInfos'] if i['type']=='page' and accepted(i['url'])}
+ def tick(self,target_infos=None):
+  if target_infos is None:target_infos=self.p.call('Target.getTargets')['targetInfos']
+  targets={i['targetId']:i for i in target_infos if i['type']=='page' and accepted(i['url'])}
   for key in list(self.seen):
    if key not in targets:self.seen.pop(key)
   for key in list(self.outputs):
